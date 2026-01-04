@@ -1,0 +1,39 @@
+/* Garante que a aplicação ocupa 100% da janela sem barras de scroll */
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Estilo para o contentor do mapa */
+.leaflet-container {
+  height: 100vh;
+  width: 100vw;
+  background-color: #aad3df; /* Cor de fundo enquanto o mapa carrega */
+}
+
+/* Remove fundos e bordas automáticas dos ícones dos aviões */
+.airplane-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.airplane-icon img {
+  display: block;
+  transition: transform 0.2s ease-in-out;
+}
+
+/* Melhora o aspeto dos popups do mapa */
+.leaflet-popup-content-wrapper {
+  border-radius: 8px;
+  padding: 5px;
+  box-shadow: 0 3px 14px rgba(0,0,0,0.2);
+}
+
+.leaflet-popup-content {
+  margin: 10px;
+  line-height: 1.4;
+}
