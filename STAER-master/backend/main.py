@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 
 # API OpenSky
-user_name = 'Fonseca'
+user_name = 'Carlos'
 password = 'test123'
 
 # Função para buscar dados de voo da API open sky
@@ -226,4 +226,4 @@ if __name__ == '__main__':
     # Agendar a tarefa de limpeza a cada 15 segundos
     scheduler.add_job(remove_inactive_aircrafts, 'interval', seconds=15)
 
-    app.run(debug=True, port=5002)
+    app.run(debug=True, host='0.0.0.0', port=5002)

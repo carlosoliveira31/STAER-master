@@ -3,12 +3,11 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline, Circle } from "react-
 import "leaflet/dist/leaflet.css";
 import "leaflet-rotatedmarker";
 import L from "leaflet";
-import { airports } from './airportsData';  // Importa os aeroportos
-import { radars } from './radarsData';      // Importa os radares
-import { Sidebar, ResizeImage, Table } from './rightSidebar.jsx';  // rightSidebar
+import { airports } from './airportsData';  
+import { radars } from './radarsData';      
+import { Sidebar, ResizeImage, Table } from './rightSidebar.jsx';  
 import "./App.css";
 
-// eslint-disable-next-line no-unused-vars
 import React from 'react';
 import { Loader } from './Loader.jsx';
 import { getCountryByHex } from './icaoCountry.jsx';
@@ -16,33 +15,23 @@ import { getCountryByHex } from './icaoCountry.jsx';
 function App() {
   const [airplanes, setAirplanes] = useState([]);
   const [airplanePaths, setAirplanePaths] = useState({});
-  const [isLoading, setIsLoading] = useState(true); // Estado para o loader
-  const [sidebarWidth, setSidebarWidth] = useState(300); // Estado para largura do sidebar
+  const [isLoading, setIsLoading] = useState(true); 
   const [selectedAirplane, setSelectedAirplane] = useState(null);
-  const [sidebarOpen, setSidebarOpen] = useState(false); // Para controlar a visibilidade da sidebar
+  const [sidebarOpen, setSidebarOpen] = useState(false); 
+  
+  // Controle da sidebar da direita (Lista)
+  const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(true); 
 
-  const [filterType, setFilterType] = useState("none"); // "none", "speed", or "altitude"
+  const [filterType, setFilterType] = useState("none"); 
   const [filterValue, setFilterValue] = useState(0);
 
   const getFilteredAirplanes = () => {
     if (filterType === "none") return airplanes;
-
     return airplanes.filter(airplane => {
-      if (filterType === "speed") {
-        return airplane.gs >= filterValue;
-      } else if (filterType === "altitude") {
-        return airplane.alt_baro >= filterValue;
-      }
+      if (filterType === "speed") return airplane.gs >= filterValue;
+      if (filterType === "altitude") return airplane.alt_baro >= filterValue;
       return true;
     });
-  };
-
-  const ResizeButtonComponent = ({ handleMouseDown }) => {
-    return (
-      <ResizeImage onMouseDown={handleMouseDown}>
-        <img src="/toggle-sidebar-width.png" alt="sidebarToggle" />
-      </ResizeImage>
-    );
   };
 
   const handleAirplaneClick = (airplane) => {
@@ -72,7 +61,7 @@ function App() {
 
   const fetchAirplanes = async () => {
     try {
-      const response = await fetch("http://127.0.0.1:5002/api/aircrafts");
+      const response = await fetch(`http://${window.location.hostname}:5002/api/aircrafts`);
       const data = await response.json();
       setAirplanes(data.airplanes);
       updateAirplanePaths(data.airplanes);
@@ -143,25 +132,9 @@ function App() {
     return '';
   };
 
-  const handleMouseDown = (e) => {
-    const startX = e.clientX;
-    const startWidth = sidebarWidth;
-    const handleMouseMove = (m) => {
-      const newWidth = startWidth - (m.clientX - startX);
-      if (newWidth > 300) setSidebarWidth(newWidth);
-    };
-    const handleMouseUp = () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-    };
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
-    e.preventDefault();
-  };
-
   if (isLoading) return <Loader />;
 
-  // Estilo reutilizável para cabeçalhos da Sidebar Esquerda
+  // Estilo original das secções da tua sidebar esquerda
   const sectionHeaderStyle = {
     backgroundColor: '#f8f9fa',
     color: '#00596b',
@@ -178,15 +151,8 @@ function App() {
     <div>
       {/* Filtros de Topo */}
       <div style={{
-        position: 'absolute',
-        top: '10px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: 1000,
-        backgroundColor: 'white',
-        padding: '10px',
-        borderRadius: '5px',
-        boxShadow: '0 2px 5px rgba(0,0,0,0.2)'
+        position: 'absolute', top: '10px', left: '50%', transform: 'translateX(-50%)',
+        zIndex: 1000, backgroundColor: 'white', padding: '10px', borderRadius: '5px', boxShadow: '0 2px 5px rgba(0,0,0,0.2)'
       }}>
         <select value={filterType} onChange={(e) => setFilterType(e.target.value)} style={{ marginRight: '10px', padding: '5px' }}>
           <option value="none">No Filter</option>
@@ -204,21 +170,12 @@ function App() {
         )}
       </div>
 
-      {/* Left Sidebar - Visual Branco */}
+      {/* LEFT SIDEBAR - RESTAURADA AO ORIGINAL */}
       {sidebarOpen && (
         <div style={{
-          position: 'fixed',
-          top: '0',
-          left: '0',
-          width: '300px',
-          height: '100%',
-          backgroundColor: '#ffffff',
-          color: '#333333',
-          boxShadow: '2px 0 10px rgba(0, 0, 0, 0.1)',
-          zIndex: 2000,
-          overflowY: 'auto',
-          padding: '20px',
-          fontFamily: 'sans-serif'
+          position: 'fixed', top: '0', left: '0', width: '300px', height: '100%',
+          backgroundColor: '#ffffff', color: '#333333', boxShadow: '2px 0 10px rgba(0, 0, 0, 0.1)',
+          zIndex: 2000, overflowY: 'auto', padding: '20px', fontFamily: 'sans-serif'
         }}>
           <img
             src="/close-settings.png"
@@ -258,9 +215,16 @@ function App() {
         </div>
       )}
 
-      {/* Sidebar Direita */}
-      <Sidebar width={sidebarWidth} style={{ zIndex: 1500 }}>
-        <ResizeButtonComponent handleMouseDown={handleMouseDown} />
+      {/* BOTÃO TOGGLE (DIREITA) */}
+      <ResizeImage 
+        isOpen={isRightSidebarOpen} 
+        onClick={() => setIsRightSidebarOpen(!isRightSidebarOpen)}
+      >
+        <img src="/toggle-sidebar-width.png" alt="toggle" />
+      </ResizeImage>
+
+      {/* SIDEBAR DIREITA (LISTA) */}
+      <Sidebar isOpen={isRightSidebarOpen}>
         <h2 style={{ color: '#333' }}>Informações dos Aviões</h2>
         <Table>
           <thead>
@@ -272,7 +236,7 @@ function App() {
             </tr>
           </thead>
           <tbody>
-            {airplanes.map((airplane) => {
+            {getFilteredAirplanes().map((airplane) => {
               const { flag, country } = getCountryByHex(airplane.hex);
               return (
                 <tr key={airplane.hex} onClick={() => openSidebar(airplane)}>
@@ -287,25 +251,21 @@ function App() {
         </Table>
       </Sidebar>
 
-      {/* Mapa */}
-      <MapContainer center={[40, -5]} zoom={6} style={{ height: "100vh", width: "100vw" }} zoomControl={false}>
+      {/* MAPA */}
+      <MapContainer center={[41.171060, -8.616363]} zoom={6} style={{ height: "100dvh", width: "100vw" }} zoomControl={false}>
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         
-        {/* Antena */}
         <Marker position={[41.171060, -8.616363]} icon={L.icon({ iconUrl: "/signal-tower.png", iconSize: [40, 40], iconAnchor: [20, 40] })}>
           <Popup><strong>Antena Principal</strong></Popup>
         </Marker>
 
-        {/* Círculos de Alcance */}
         {[100, 150, 200].map(dist => (
           <Circle key={dist} center={[41.171060, -8.616363]} radius={dist * 1852} color="black" weight={1} opacity={0.2} fillColor="transparent" />
         ))}
 
-        {/* Radares e Aeroportos */}
         {radars.map(r => <Marker key={r.name} position={[r.lat, r.lon]} icon={radarIcon()}><Popup>{r.name}</Popup></Marker>)}
         {airports.map(a => <Marker key={a.name} position={[a.lat, a.lon]} icon={airportIcon(a.type)}><Popup>{a.name}</Popup></Marker>)}
 
-        {/* Aviões */}
         {getFilteredAirplanes().map((airplane) => (
           airplane.lat && airplane.lon && (
             <Marker
@@ -319,7 +279,6 @@ function App() {
           )
         ))}
 
-        {/* Rotas */}
         {Object.entries(airplanePaths).map(([hex, path]) => (
           path.length > 1 && path.slice(1).map((point, i) => (
             <Polyline
@@ -333,9 +292,9 @@ function App() {
         ))}
       </MapContainer>
 
-      {/* Rodapé Altitude */}
+      {/* RODAPÉ ALTITUDE */}
       <div style={{ position: 'fixed', bottom: '20px', left: '50%', transform: 'translateX(-50%)', zIndex: 1200 }}>
-        <img src="/Altitude.svg" alt="Altitude" style={{ width: '800px', height: 'auto', pointerEvents: 'none' }} />
+        <img src="/Altitude.svg" alt="Altitude" style={{ width: '85vw', maxWidth: '600px', height: 'auto', pointerEvents: 'none' }} />
       </div>
     </div>
   );
